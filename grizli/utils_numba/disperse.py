@@ -65,40 +65,42 @@ def disperse_grism_object(
     nk = len(idxl)
     nl = len(modelf)
 
-    ks = []
-    for k in range(nk):
-        if ysens[k] != 0:
-            ks.append(k)
+    ks = np.nonzero(ysens)[0]
 
-    for i in range(0 - sh_thumb[1], sh_thumb[1]):
-        if (x0[1] + i < 0) | (x0[1] + i >= shd[1]):
-            continue
+    i_min = max(0 - sh_thumb[1], -x0[1])
+    i_max = min(sh_thumb[1], shd[1] - x0[1])
+    
+    j_min = max(0 - sh_thumb[0], -x0[0])
+    j_max = min(sh_thumb[0], shd[0] - x0[0])
 
-        for j in range(0 - sh_thumb[0], sh_thumb[0]):
-            if (x0[0] + j < 0) | (x0[0] + j >= shd[0]):
-                continue
+    for i in range(i_min, i_max):
+        idx_i = x0[1] + i
 
-            fl_ij = flam[x0[0] + j, x0[1] + i]  # /1.e-17
-            if fl_ij == 0:
-                # Non-zero flux
-                continue
+        for j in range(j_min, j_max):
+            idx_j = x0[0] + j
 
-            elif segm[x0[0] + j, x0[1] + i] != seg_id:
+            if segm[idx_j, idx_i] != seg_id:
                 # Segmentation map doesn't match the source id
+                continue
+
+            fl_ij = flam[idx_j, idx_i]
+            if fl_ij == 0.0:
+                # Non-zero flux
                 continue
 
             for k in ks:
                 k0 = idxl[k]
-                ysk = ysens[k]
                 yfk = yfrac[k]
 
+                scl_flk = ysens[k]*fl_ij
+
                 k1 = k0 + j * shg[1] + i
-                if (k1 >= 0) & (k1 < nl):
-                    modelf[k1] += ysk * fl_ij * yfk
+                if (k1 >= 0) and (k1 < nl):
+                    modelf[k1] += scl_flk * yfk
 
                 k2 = k0 + (j - 1) * shg[1] + i
-                if (k2 >= 0) & (k2 < nl):
-                    modelf[k2] += ysk * fl_ij * (1 - yfk)
+                if (k2 >= 0) and (k2 < nl):
+                    modelf[k2] += scl_flk * (1 - yfk)
 
     return True
 

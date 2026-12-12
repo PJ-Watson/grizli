@@ -182,7 +182,7 @@ def interp_conserve_c(x, xp, yp, left=0, right=0, integrate=0):
     k = 0
 
     tl0 = xp[0]
-    while (xmid[k] < tl0) & (k < NTEMPL - 1):
+    while (xmid[k] < tl0) and (k < NTEMPL - 1):
         outy[k] = left
         k += 1
 
@@ -192,14 +192,14 @@ def interp_conserve_c(x, xp, yp, left=0, right=0, integrate=0):
         ymk = ymid[k]
         ymk1 = ymid[k + 1]
 
-        if (xmk > xp[nxp - 1]) | (xmk1 > xp[nxp - 1]):
+        if (xmk > xp[nxp - 1]) or (xmk1 > xp[nxp - 1]):
             break
 
         numsum = 0.0
 
         ####
         # Go to where xp is greater than the first midpoint
-        while (xp[i] < xmk) & (i < nxp):
+        while (xp[i] < xmk) and (i < nxp):
             i += 1
 
         tli = xp[i]
@@ -224,7 +224,7 @@ def interp_conserve_c(x, xp, yp, left=0, right=0, integrate=0):
 
         ######
         # Template points between master grid points
-        while (tli < xmk1) & (i < nxp):
+        while (tli < xmk1) and (i < nxp):
             h = tli - tli1
             numsum += h * (ypi + ypi1)
 
@@ -243,7 +243,7 @@ def interp_conserve_c(x, xp, yp, left=0, right=0, integrate=0):
             numsum = h * (ymk1 + ymk)
         else:
             ##### Last point
-            if (xmk1 == tli) & (i < nxp):
+            if (xmk1 == tli) and (i < nxp):
                 h = tli - tli1
                 numsum += h * (ypi + ypi1)
             else:
@@ -277,7 +277,7 @@ def rebin_weighted_c(x, xp, yp, ye, left=0, right=0, integrate=0, remove_missing
     ###### Rebin template grid to master wavelength grid weighted by 1/e**2
     i = 0
     k = 0
-    while (x[k] < xp[0]) & (k < NTEMPL):
+    while (x[k] < xp[0]) and (k < NTEMPL):
         outy[k] = left
         oute[k] = left
         k += 1
@@ -294,11 +294,11 @@ def rebin_weighted_c(x, xp, yp, ye, left=0, right=0, integrate=0, remove_missing
         densum = 0.0
 
         #### Go to where xp is greater than the x[k]
-        while (xp[i] < x[k]) & (i < nxp):
+        while (xp[i] < x[k]) and (i < nxp):
             i += 1
 
         #### Template points between master grid points
-        while (xp[i] <= x[k + 1]) & (i < nxp):
+        while (xp[i] <= x[k + 1]) and (i < nxp):
             xnumsum += xp[i] / ye[i] ** 2
             numsum += yp[i] / ye[i] ** 2
             densum += 1.0 / ye[i] ** 2
